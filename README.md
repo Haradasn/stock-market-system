@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# stock-market-system
 
-## Getting Started
+米国株のシンボル（例: `IBM`）を入力すると、直近の取引日の株価を表示するNext.jsの画面です。株価は[Alpha Vantage](https://www.alphavantage.co/)から取得します。
 
-First, run the development server:
+**個人が自分のキーを使って、自分のパソコンで動かすためのものです。** Alpha Vantageの規約では、別の取り決めがない限り、個人の非商用の利用だけが認められています。金融機関などに勤めている人の利用は商用とみなされることがあります。使う前に[規約](https://www.alphavantage.co/terms_of_service/)を確認してください。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 動かし方
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. [Alpha Vantage](https://www.alphavantage.co/support/#api-key)で無料のAPIキーを取得します。
+2. このフォルダに`.env.local`というファイルを作り、次の1行を書きます。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```
+   ALPHAVANTAGE_API_KEY=ここに自分のキー
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. 起動して、 http://localhost:3000 を開きます。
 
-## Learn More
+   ```bash
+   npm install
+   npm run dev -- -H 127.0.0.1
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+   `-H 127.0.0.1`は、同じネットワークのほかの端末から開けないようにする指定です。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+キーはサーバー側だけで読み、画面には送りません。`.env`で始まるファイルは`.gitignore`で除外しています。キーをコミットしないでください。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+キーなしで試すときは、`.env.local`に`demo`と書くと`IBM`だけ表示できます。
 
-## Deploy on Vercel
+## 無料枠の制限
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- 1日25回までです。
+- リアルタイムや15分遅れの株価は取得できません。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+回数を抑えるため、「Show」を押したときだけ取得し、同じ銘柄は1時間、サーバーのメモリにある結果を使います。自動更新はしません。
+
+上限に達したときや、キーがないときは、画面にその旨が出ます。
+
+## 確かめた範囲（2027年1月1日）
+
+- 型チェックと`npm run build`が通ること。`npm run lint`はエラーなし、未使用の変数の警告が1件です。
+- `demo`キーで`IBM`の株価が画面に出ること。
+- キーがないときの表示。
+- 上限に達したときの表示。実際に上限まで使ったのではなく、同じ形の返事を返させて確かめました。
+
+自分で取得したキーと、`IBM`以外の銘柄の表示は確かめていません。
+
+「Market」の表示は米国東部時間の曜日と時刻だけで決めていて、祝日は考慮していません。

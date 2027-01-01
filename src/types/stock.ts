@@ -4,12 +4,11 @@ export interface StockQuote {
   change: number;
   changePercent: number;
   volume: number;
-  marketCap?: number;
   previousClose: number;
   open: number;
   high: number;
   low: number;
-  timestamp: number;
+  latestTradingDay: string;
 }
 
 export interface HistoricalData {
@@ -22,7 +21,6 @@ export interface HistoricalData {
 }
 
 export interface ApiResponse<T> {
-  data: T;
-  success: boolean;
+  data?: T;
   error?: string;
 }

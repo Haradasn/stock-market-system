@@ -9,7 +9,7 @@ export default function Home() {
             Stock Market System
           </h1>
           <p className="text-lg text-gray-600">
-            Real-time stock data fetching and processing
+            End-of-day stock quotes from Alpha Vantage
           </p>
         </div>
         

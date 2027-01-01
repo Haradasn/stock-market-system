@@ -1,76 +1,26 @@
 import useSWR from 'swr';
-import { stockApi } from '@/lib/stockApi';
-import { StockQuote, HistoricalData } from '@/types/stock';
+import { ApiResponse, StockQuote } from '@/types/stock';
 
-const REFRESH_INTERVAL = 60000; // 1 minute for real-time updates
+async function fetchQuote(url: string): Promise<StockQuote> {
+  const response = await fetch(url);
+  const body: ApiResponse<StockQuote> = await response.json();
+  if (!body.data) throw new Error(body.error ?? 'Failed to fetch quote');
+  return body.data;
+}
 
 export function useStockQuote(symbol: string) {
-  const { data, error, isLoading, mutate } = useSWR(
-    symbol ? `quote-${symbol}` : null,
-    async () => {
-      const response = await stockApi.getQuote(symbol);
-      if (!response.success) throw new Error(response.error);
-      return response.data;
-    },
+  // Free API keys allow 25 requests per day, so nothing is fetched automatically.
+  const { data, error, isLoading } = useSWR<StockQuote, Error>(
+    symbol ? `/api/quote?symbol=${encodeURIComponent(symbol)}` : null,
+    fetchQuote,
     {
-      refreshInterval: REFRESH_INTERVAL,
-      revalidateOnFocus: true,
-      dedupingInterval: 30000,
-    }
-  );
-
-  return {
-    quote: data as StockQuote,
-    isLoading,
-    error,
-    refresh: mutate,
-  };
-}
-
-export function useHistoricalData(symbol: string, period: string = '1mo') {
-  const { data, error, isLoading, mutate } = useSWR(
-    symbol ? `historical-${symbol}-${period}` : null,
-    async () => {
-      const response = await stockApi.getHistoricalData(symbol, period);
-      if (!response.success) throw new Error(response.error);
-      return response.data;
-    },
-    {
-      refreshInterval: 5 * 60 * 1000, // 5 minutes for historical data
+      refreshInterval: 0,
       revalidateOnFocus: false,
-      dedupingInterval: 2 * 60 * 1000, // 2 minutes
+      revalidateOnReconnect: false,
+      revalidateIfStale: false,
+      shouldRetryOnError: false,
     }
   );
 
-  return {
-    data: data as HistoricalData[],
-    isLoading,
-    error,
-    refresh: mutate,
-  };
-}
-
-export function useMultipleQuotes(symbols: string[]) {
-  const symbolsKey = symbols.sort().join(',');
-  
-  const { data, error, isLoading, mutate } = useSWR(
-    symbols.length > 0 ? `quotes-${symbolsKey}` : null,
-    async () => {
-      const response = await stockApi.getMultipleQuotes(symbols);
-      if (!response.success) throw new Error(response.error);
-      return response.data;
-    },
-    {
-      refreshInterval: REFRESH_INTERVAL,
-      revalidateOnFocus: true,
-      dedupingInterval: 30000,
-    }
-  );
-
-  return {
-    quotes: data as StockQuote[],
-    isLoading,
-    error,
-    refresh: mutate,
-  };
+  return { quote: data, isLoading, error };
 }
